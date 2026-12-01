@@ -53,7 +53,7 @@ Credential rules:
   credentials" is to hand the user a command they run themselves:
   - Workstation: `doctl registries login <registry>` (or `docker login`
     with their own API token).
-  - CI: store a `DIGITALOCEAN_ACCESS_TOKEN` secret and run
+  - CI: store a DigitalOcean API token in CI secrets and run
     `doctl registries login <registry> --expiry-seconds 1200` in the job.
   - Kubernetes: control-panel DOKS integration, or
     `doctl registries kubernetes-manifest <registry> | kubectl apply -f -`
@@ -109,7 +109,7 @@ repository, Basic = 5).
    `docr-repository-list`, and that the plan allows the repository count.
 2. Recommend the token-based pattern, which needs no minted credential: the
    user creates a DigitalOcean API token (registry read/write scope), stores
-   it as a CI secret such as `DIGITALOCEAN_ACCESS_TOKEN`, and the job runs
+   it as a CI secret (per the CI/CD how-to), and the job runs
    `doctl registries login <registry> --expiry-seconds 1200` before
    `docker push`. Each
    run gets a short-lived credential; nothing passes through this session.
