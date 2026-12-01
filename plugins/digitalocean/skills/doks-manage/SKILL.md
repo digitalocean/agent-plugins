@@ -301,8 +301,9 @@ context and the client's tool-call log, so do not fetch it by default.
 
 - Give the user this command to run themselves:
   `doctl kubernetes cluster kubeconfig save <cluster-name>`. It merges the
-  kubeconfig into `~/.kube/config` and manages the token. Without `doctl`, the
-  cluster page in the control panel has **Download Config File**.
+  kubeconfig into the user's local kubeconfig file and manages the token.
+  Without `doctl`, the cluster page in the control panel has **Download Config
+  File**.
 - `kubeconfig save` makes the new cluster the current `kubectl` context by
   default. Warn the user if they have other clusters, and mention
   `--set-current-context=false`. Check with `kubectl config current-context`.

@@ -165,11 +165,12 @@ Work read-first, in this order:
    A 404 "did not find an active garbage collection" means no: move on. If
    a GC is running, pushes fail until it finishes while pulls still work; a
    failing CI push during GC is expected, not an auth problem.
-3. **Is the secret present and fresh?** For DOKS, `kubectl get secret -n
-   <ns>` should show the registry secret; `kubectl describe pod` shows the
-   exact error. `unauthorized` or `denied` with an existing secret usually
-   means an expired credential: mint a new one with an explicit expiry and
-   recreate the secret, or re-run the control-panel integration.
+3. **Is the secret present and fresh?** For DOKS, check in the target
+   namespace that the registry pull secret exists, and check `kubectl
+   describe pod` for the exact error. `unauthorized` or `denied` with an
+   existing secret usually means an expired credential: mint a new one with
+   an explicit expiry and recreate the secret, or re-run the control-panel
+   integration.
 4. **Was the tag deleted?** Check the registry's recent GC runs
    (`docr-garbage-collection-list`) and ask whether anyone cleaned up tags.
    Repoint the workload at an existing tag.
