@@ -47,7 +47,6 @@ user's code. Do not change action source in this skill. A fix is
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action`, `functions-list-activations`, `functions-get-activation`, `functions-get-activation-logs`, `functions-get-activation-result` |
 | Run code | Only to reproduce a failure the user asked about. One call. Their payload, or empty if they said there is no payload | `functions-invoke-action` |
 
-- Omit namespace `key` from summaries.
 - `IncludeCode: true` only when the bug is in the source the user wants you
   to read. Do not echo embedded secrets.
 - Activations can contain request data. Quote the error and the relevant
