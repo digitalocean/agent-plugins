@@ -42,9 +42,11 @@ When contributing new skills to this repository, follow these guidelines:
    specific tasks. Do not assume direct access to individual product MCP tools or
    hardcode tool schemas and parameters that should be discovered dynamically.
 
-6. **Safety guidelines** — Include relevant safety instructions in skills
-   wherever necessary, especially for destructive, sensitive, or cost-incurring
-   operations.
+6. **Safety guidelines** — Include explicit safety instructions in skills,
+   especially for destructive, sensitive, or cost-incurring operations. Require
+   the agent to **ask and wait for a yes** in the user's next reply before any
+   MCP tool call or CLI command that **costs money**, **cannot be undone**, or
+   **makes something public**.
 
 ## Skill template
 
@@ -64,4 +66,7 @@ description: >-
 
 - `name` must match the folder name and use the `service-job` convention.
 - `description` is what the agent matches against to auto-load the skill — make
-  it specific and include trigger phrases.
+  it specific, include trigger phrases, and **name DigitalOcean** (or a
+  DigitalOcean-specific term such as Droplet, DOKS, DOCR, or `doctl`) in the
+  triggers so generic requests (like `"create a function"` or `"list my
+  invoices"`) do not misfire for unrelated providers.
