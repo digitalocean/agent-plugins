@@ -4,9 +4,9 @@ description: >-
   Manage DigitalOcean Container Registry (DOCR) through the DigitalOcean MCP
   server: create or delete registries, check name availability, view and change
   the subscription plan, and browse repositories, tags, and manifests. Use when
-  the user mentions DOCR, "container registry", "registry.digitalocean.com",
-  "docker registry on DigitalOcean", registry plans/tiers, or wants to see what
-  images are stored. For freeing storage or garbage collection use
+  the user mentions DOCR, "DigitalOcean container registry",
+  "registry.digitalocean.com", "docker registry on DigitalOcean", registry
+  plans/tiers, or wants to see what images are stored in DOCR. For freeing storage or garbage collection use
   docr-cleanup; for push/pull credentials or
   ImagePullBackOff use docr-access.
 metadata:

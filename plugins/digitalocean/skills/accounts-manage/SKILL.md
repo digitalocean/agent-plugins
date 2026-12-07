@@ -3,11 +3,12 @@ name: accounts-manage
 description: >-
   Inspect a DigitalOcean account and answer billing questions: account status,
   balance, invoices, billing history, recent actions, and SSH keys (list, add,
-  remove). Use when the user asks "what's my balance", "why was I charged",
-  "list my invoices", "is my account locked, suspended, or on hold", "my
-  resources were blocked or powered off for billing", "add or remove an SSH
-  key", "what happened to my Droplet", or needs to diagnose payment,
-  verification, or spend-limit problems.
+  remove). Use when the user asks about DigitalOcean: "what's my DigitalOcean
+  balance", "why was I charged on DigitalOcean", "list my DigitalOcean
+  invoices", "is my DigitalOcean account locked, suspended, or on hold", "my
+  resources were blocked or powered off for billing", "add or remove an SSH key
+  on DigitalOcean", "what happened to my Droplet", or needs to diagnose
+  DigitalOcean payment, verification, or spend-limit problems.
 metadata:
   author: digitalocean
   product: accounts

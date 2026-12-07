@@ -3,11 +3,11 @@ name: dedicated-inference-manage
 description: >-
   Create, inspect, scale, and delete DigitalOcean Dedicated Inference
   deployments: GPU-hosted model endpoints billed per GPU-hour. Use when the
-  user mentions Dedicated Inference, a dedicated inference endpoint, deploying
-  a model on GPUs (MI300X, MI325X, MI350X, H100, H200, B300),
-  "doctl dedicated-inference", or scaling or destroying a dedicated inference
-  deployment. Serverless inference, GPU Droplets, and batch inference are
-  different products.
+  user mentions DigitalOcean Dedicated Inference, a dedicated inference
+  endpoint on DigitalOcean, deploying a model on DigitalOcean GPUs (MI300X,
+  MI325X, MI350X, H100, H200, B300), "doctl dedicated-inference", or scaling or
+  destroying a DigitalOcean dedicated inference deployment. Serverless
+  inference, GPU Droplets, and batch inference are different products.
 metadata:
   author: digitalocean
   product: dedicated-inference
