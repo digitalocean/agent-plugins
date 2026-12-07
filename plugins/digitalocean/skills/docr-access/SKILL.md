@@ -5,8 +5,9 @@ description: >-
   (DOCR): obtain Docker credentials, log in with docker or doctl, push images
   from a laptop or CI, and let DigitalOcean Kubernetes (DOKS) or App Platform
   pull private images. Use for "docker login registry.digitalocean.com", "push
-  to DOCR", CI/CD registry credentials, imagePullSecrets, ImagePullBackOff,
-  "unauthorized" or "denied" errors from registry.digitalocean.com.
+  to DOCR", DOCR CI/CD registry credentials, DOKS imagePullSecrets or
+  ImagePullBackOff from DOCR, or "unauthorized" or "denied" errors from
+  registry.digitalocean.com.
 metadata:
   author: digitalocean
   product: container-registry

@@ -4,8 +4,9 @@ description: >-
   Deploy or update DigitalOcean Functions: a single file with no dependencies
   inline, or a local project (project.yml, multiple files, dependencies, or
   build.sh) through doctl serverless deploy. Use when the user says deploy a
-  function, serverless, Cloud Functions, "create a function", update function
-  code, project.yml, remote build, or doctl serverless.
+  DigitalOcean function, DigitalOcean serverless, "create a DigitalOcean
+  function", update DigitalOcean function code, project.yml, remote build, or
+  doctl serverless.
 metadata:
   author: digitalocean
   product: functions

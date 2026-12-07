@@ -3,10 +3,11 @@ name: functions-manage
 description: >-
   List, inspect, and delete DigitalOcean Functions namespaces, packages, and
   actions, and create or change scheduled triggers. Use when the user asks
-  what functions they have, to create or delete a namespace, package, or
-  function, or to schedule a function with cron. Also use when they explicitly
-  ask to create or revoke a namespace access key. For deploying code use
-  functions-deploy. For failures and logs use functions-debug.
+  what DigitalOcean functions they have, to create or delete a DigitalOcean
+  Functions namespace, package, or function, or to schedule a DigitalOcean
+  function with cron. Also use when they explicitly ask to create or revoke a
+  DigitalOcean namespace access key. For deploying code use functions-deploy.
+  For failures and logs use functions-debug.
 metadata:
   author: digitalocean
   product: functions

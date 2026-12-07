@@ -3,8 +3,9 @@ name: functions-debug
 description: >-
   Diagnose DigitalOcean Functions failures: a bad invoke result, timeouts,
   missing logs, activation history, and HTTP 204 from a web function. Use
-  when a function errors, times out, returns the wrong body, "no activations",
-  or the user asks for function logs. For deploying a fix use functions-deploy.
+  when a DigitalOcean function errors, times out, returns the wrong body, "no
+  activations", or the user asks for DigitalOcean function logs. For deploying
+  a fix use functions-deploy.
 metadata:
   author: digitalocean
   product: functions

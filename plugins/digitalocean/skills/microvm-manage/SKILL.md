@@ -2,9 +2,10 @@
 name: microvm-manage
 description: >-
   Create, inspect, pause, resume, exec, transfer files, checkpoint, and delete
-  DigitalOcean MicroVMs. Use when the user mentions a MicroVM, "doctl compute
-  microvm", a one-shot command or file inside a MicroVM, or restoring from a
-  MicroVM checkpoint. Droplets are a different product.
+  DigitalOcean MicroVMs. Use when the user mentions a DigitalOcean MicroVM,
+  "doctl compute microvm", a one-shot command or file inside a DigitalOcean
+  MicroVM, or restoring from a DigitalOcean MicroVM checkpoint. Droplets are a
+  different product.
 metadata:
   author: digitalocean
   product: microvms

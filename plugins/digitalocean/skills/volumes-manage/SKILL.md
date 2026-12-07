@@ -5,9 +5,9 @@ description: >-
   Block Storage through the DigitalOcean MCP server, with doctl as a fallback.
   Use when the user mentions a volume, "block storage", or "doctl compute
   volume" on DigitalOcean, wants to add or mount a disk on a Droplet, move
-  storage between Droplets, grow a full disk, hits "No space left on device",
-  take or restore a volume snapshot, or find unattached volumes they are still
-  paying for. For files shared by several Droplets at once, use Network File
+  storage between Droplets, grow a full Droplet disk, hits "No space left on
+  device" on a Droplet, take or restore a DigitalOcean volume snapshot, or find
+  unattached DigitalOcean volumes they are still paying for. For files shared by several Droplets at once, use Network File
   Storage instead.
 metadata:
   author: digitalocean

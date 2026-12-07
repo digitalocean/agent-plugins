@@ -3,10 +3,11 @@ name: signals-manage
 description: >-
   Read and change DigitalOcean Signals consent, list sessions and dialogues,
   and create or download Signals exports for Harness Runtime environments and
-  Serverless Inference. Use when the user mentions Signals, a signal type,
-  Signals consent, a Signals export, or wants to see why a Harness Runtime or
-  serverless inference conversation failed, looped, or frustrated the user.
-  Also use when they ask to delete Signals conversation data.
+  Serverless Inference. Use when the user mentions DigitalOcean Signals, a
+  DigitalOcean signal type, Signals consent, a Signals export, or wants to see
+  why a DigitalOcean Harness Runtime or serverless inference conversation
+  failed, looped, or frustrated the user. Also use when they ask to delete
+  DigitalOcean Signals conversation data.
 metadata:
   author: digitalocean
   product: signals
