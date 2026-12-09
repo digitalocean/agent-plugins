@@ -42,15 +42,14 @@ Through `invoke_tool`, use `functions/<tool>`. Use `retrieve_schema` when an
 argument is unclear. `NamespaceID` is the namespace UUID from
 `functions-list-namespaces`, not the label.
 
-Namespace responses can include `key`, a data-plane credential. Never repeat
-`key` in a summary, a file, or a shell command. It is not an access key the
-user can copy into CI. Access-key rules are below.
+Namespace responses return metadata only and omit the data-plane `key`.
+Access-key rules are below.
 
 ## Safety rules
 
 | Tier | Behaviour | Tools |
 | --- | --- | --- |
-| Read | Run freely. Omit `key` from anything you show | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-packages`, `functions-get-package`, `functions-list-actions`, `functions-get-action`, `functions-list-triggers`, `functions-get-trigger` |
+| Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-packages`, `functions-get-package`, `functions-list-actions`, `functions-get-action`, `functions-list-triggers`, `functions-get-trigger` |
 | Confirm | Show the name and the effect, ask once | `functions-create-namespace`, `functions-create-or-update-package`, `functions-create-trigger`, `functions-update-trigger` |
 | Destructive | List what disappears, say it cannot be undone, require the user to confirm the exact name or UUID | `functions-delete-namespace`, `functions-delete-package`, `functions-delete-action`, `functions-delete-trigger` |
 
@@ -96,8 +95,7 @@ concurrent activations and 600 invocations per minute (see limits).
 
 1. Confirm `Label` and `Region`. Do not invent a region.
 2. `functions-create-namespace`.
-3. Report the new UUID. The user will need it for later calls. Still omit
-   `key`.
+3. Report the new UUID. The user will need it for later calls.
 
 ## Delete
 

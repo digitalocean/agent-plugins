@@ -15,17 +15,16 @@ Risk column is the tier from the skills: **Read**, **Confirm**, **Secret**,
 **Destructive**, **Run**. **Run** means the call executes user code and
 consumes the Functions allowance.
 
-Namespace list and get responses can include `key`. That value is a
-data-plane credential. Do not repeat it or write it down. Access-key rules
-are in **functions-manage**.
+Namespace responses return metadata only and omit the data-plane `key`.
+Access-key rules are in **functions-manage**.
 
 ## Namespaces
 
 | Tool | Arguments | Risk | Notes |
 | --- | --- | --- | --- |
-| `functions-list-namespaces` | none | Read | Label, region, UUID, `api_host`. Omit `key` from summaries. |
-| `functions-get-namespace` | `NamespaceID` (req) | Read | Same fields, including `key`. Prefer list unless you need one record. |
-| `functions-create-namespace` | `Label` (req), `Region` (req) | Confirm | Region slug such as `nyc1`. At most 10 namespaces per account. |
+| `functions-list-namespaces` | none | Read | Metadata only (`label`, `region`, `uuid`, `api_host`). Data-plane `key` is omitted. |
+| `functions-get-namespace` | `NamespaceID` (req) | Read | Same metadata fields (no `key`). Prefer list unless you need one record. |
+| `functions-create-namespace` | `Label` (req), `Region` (req) | Confirm | Region slug such as `nyc1`. At most 10 namespaces per account. Returns metadata only (no `key`). |
 | `functions-delete-namespace` | `NamespaceID` (req) | Destructive | Deletes the namespace and every function, package, and trigger in it. |
 
 ## Access keys
