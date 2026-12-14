@@ -84,7 +84,7 @@ not available for App Platform function components).
 
 | Tool | Arguments | Risk | Notes |
 | --- | --- | --- | --- |
-| `functions-deployment-guide` | none | Read | Returns the `doctl serverless deploy` playbook. Call it for multi-file projects, dependencies, `build.sh`, or an existing `project.yml`. Follow it. Do not call it for a one-file function with no dependencies. |
+| `functions-deployment-guide` | none | Read | Optional convenience copy of a `doctl serverless deploy` playbook. For multi-file projects, dependencies, `build.sh`, or an existing `project.yml`, prefer **functions-deploy** and its `references/deploy-spec.md`. If this tool and that skill disagree, the skill wins. Do not call it for a one-file function with no dependencies. |
 
 ## Not on the hosted Functions MCP
 
