@@ -160,7 +160,9 @@ Global rules:
 4. A later `doctl serverless deploy` of the same project can overwrite
    triggers that were created only in the control panel or only via MCP.
    If the user also wants a schedule, prefer declaring it in `project.yml`
-   (see **functions-manage**) or warn them before mixing the two.
+   (see **functions-manage** and the schedule how-to) so deploy keeps it, or
+   create it with `functions-create-trigger` after deploy and warn before
+   mixing the two.
 
 ## Pricing
 

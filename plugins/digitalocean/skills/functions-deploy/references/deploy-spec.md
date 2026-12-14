@@ -25,7 +25,7 @@ Before following anything else in this document, classify the user's ask. Most "
 
 | Situation | What to do |
 |---|---|
-| Single function, single file, no third-party dependencies, no local build step | Call `functions-create-or-update-action` directly with the source inline. Stop reading this guide. |
+| Single function, single file, no third-party dependencies, no local build step | Use the **Inline** path in `SKILL.md`: name namespace/action/runtime/replace risk, ask and wait for a yes, then call `functions-create-or-update-action`. Stop reading this guide. |
 | User is only invoking / listing / inspecting an already-deployed function | Use the relevant `functions-*` MCP tool. Stop reading this guide. |
 | User is only managing triggers on an already-deployed function | Use `functions-create-trigger` / `functions-update-trigger`. Stop reading this guide. |
 | Multi-file function, or any function with dependencies (`package.json` with non-empty `dependencies`, `requirements.txt`, `go.mod`, `composer.json`), or any `build.sh` / `build.cmd` | Follow this guide — you will need `doctl serverless init` + `doctl serverless deploy`, almost certainly with `--remote-build`. |
@@ -62,11 +62,11 @@ doctl version
 ```
 
 - **If the command succeeds:** note the version and continue.
-- **If the command is not found:** install `doctl` using the platform-appropriate command, then re-check:
+- **If the command is not found:** show the platform-appropriate install command, ask, and wait for a yes before running it (Install tier in `SKILL.md`). Do not install silently.
   - macOS: `brew install doctl`
   - Linux (Debian/Ubuntu): download the latest release tarball from `https://github.com/digitalocean/doctl/releases`, extract, and place `doctl` on `PATH`.
   - Windows: `scoop install doctl` or download the release zip.
-- **If installation requires sudo or user consent:** stop and ask the user to run the install command themselves. Do not run `sudo` without permission.
+- **Never run `sudo` without permission.** If install needs sudo, stop and ask the user to run the command themselves.
 
 ### 2.2 Check `doctl` is authenticated
 
@@ -90,11 +90,7 @@ doctl serverless status
 ```
 
 - **If the command succeeds and shows a connected namespace:** continue to Phase 2.3 (you are already connected; you may still want to switch namespaces).
-- **If the command reports the plugin is not installed:** run:
-  ```bash
-  doctl serverless install
-  ```
-  Then re-run `doctl serverless status`.
+- **If the command reports the plugin is not installed:** show `doctl serverless install`, ask, and wait for a yes. Only after that yes, run it, then re-run `doctl serverless status`.
 - **If `doctl serverless status` reports "not connected":** continue to Phase 2.
 
 ---
@@ -299,7 +295,7 @@ packages:
   - name: default
     actions:
       - name: <function-name>
-        runtime: 'nodejs:20'
+        runtime: 'nodejs:22'
 ```
 
 Write the user's code to `packages/default/<function-name>.<ext>`.
@@ -389,10 +385,12 @@ Use only the runtime strings listed below. The authoritative source is `doctl se
 
 - **Go:** `go:1.17`, `go:1.20`, `go:1.24`, `go:1.25`
 - **Node.js:** `nodejs:14`, `nodejs:18`, `nodejs:22`, `nodejs:24`
-- **PHP:** `php:8.0`, `php:8.2`, `php:8.3`, `php:8.4`, `php:8.5`
+- **PHP:** `php:8.2`, `php:8.3`, `php:8.4`, `php:8.5`
 - **Python:** `python:3.9`, `python:3.11`, `python:3.12`, `python:3.13`
 
-**Recommended defaults** when the user hasn't specified a version: use the highest stable minor of each language family — `go:1.25`, `nodejs:24`, `php:8.5`, `python:3.13`.
+**Do not use `php:8.0`.** It is deprecated; create, update, and invoke are rejected.
+
+**Recommended defaults** when the user hasn't specified a version: `go:1.25`, `nodejs:22`, `php:8.4`, `python:3.12` (platform `:default` kinds). Prefer a listed kind from this section; do not invent unlisted version strings.
 
 If the user requests a runtime not on this list, stop and tell them which runtimes are actually supported. Do not silently substitute.
 
@@ -410,7 +408,8 @@ Requires `doctl` to already be connected (Phase 2 complete).
 - Set `web: true` + `webSecure: true` for basic-auth-protected web endpoints.
 - Omit both for functions invoked only via the API or triggers.
 
-Ask the user if unclear. Do **not** default to `web: true`. Public HTTP access
+Ask the user if unclear. Do **not** default to `web: true`, and do **not**
+copy `web: true` from Appendix A templates without a yes. Public HTTP access
 makes the function reachable on the internet: state that, ask, and wait for a
 yes before writing `web: true`. Default to no web access for scheduled /
 trigger-driven work, and for HTTP-shaped handlers until the user confirms
@@ -596,7 +595,10 @@ Stop and ask the user when:
 
 ## Appendix A — Minimal `project.yml` templates
 
-### Node.js, single file, web endpoint
+Omit `web` unless the user approved a public HTTP endpoint (§4.7 / Public
+tier in `SKILL.md`). Templates below are private (API/trigger) by default.
+
+### Node.js, single file
 
 ```yaml
 parameters: {}
@@ -605,8 +607,7 @@ packages:
   - name: default
     actions:
       - name: hello
-        runtime: 'nodejs:20'
-        web: true
+        runtime: 'nodejs:22'
 ```
 
 ### Python, function with dependencies
@@ -620,8 +621,7 @@ packages:
   - name: default
     actions:
       - name: fetch
-        runtime: 'python:3.11'
-        web: true
+        runtime: 'python:3.12'
 ```
 
 Directory layout:
@@ -662,7 +662,6 @@ packages:
     actions:
       - name: handler
         runtime: 'php:8.4'
-        web: true
 ```
 
 Directory layout:
@@ -700,7 +699,6 @@ packages:
     actions:
       - name: greet
         runtime: 'nodejs:22'
-        web: true
 ```
 
 Directory layout:
@@ -726,8 +724,7 @@ packages:
   - name: default
     actions:
       - name: handler
-        runtime: 'go:1.22'
-        web: true
+        runtime: 'go:1.25'
 ```
 
 With `packages/default/handler/main.go` and `packages/default/handler/go.mod`. Go functions with no local `build.sh` are compiled remotely by default; you do not need to pass `--remote-build` explicitly for that case, though doing so is harmless.
@@ -741,11 +738,15 @@ packages:
   - name: default
     actions:
       - name: cron-task
-        runtime: 'nodejs:20'
-        web: false
+        runtime: 'nodejs:22'
 ```
 
-Triggers themselves are created separately via the `functions-create-trigger` MCP tool after deploy; they are not declared in `project.yml` in this spec.
+For schedules: prefer declaring the trigger in `project.yml` when using
+`doctl serverless deploy` (see **functions-manage** and the schedule how-to
+in Retrieval sources). Alternatively create/update via
+`functions-create-trigger` / `functions-update-trigger` after deploy. Mixing
+MCP-only triggers with later deploys that omit them can overwrite the
+schedule — warn before mixing.
 
 ---
 
@@ -757,10 +758,10 @@ The authoritative source at any given moment is `doctl serverless status --langu
 |---|---|---|---|
 | Go | `go:1.17`, `go:1.20`, `go:1.24`, `go:1.25` | `.go` | `go.mod` |
 | Node.js | `nodejs:14`, `nodejs:18`, `nodejs:22`, `nodejs:24` | `.js`, `.mjs` | `package.json` |
-| PHP | `php:8.0`, `php:8.2`, `php:8.3`, `php:8.4`, `php:8.5` | `.php` | `composer.json` |
+| PHP | `php:8.2`, `php:8.3`, `php:8.4`, `php:8.5` (`php:8.0` deprecated — do not use) | `.php` | `composer.json` |
 | Python | `python:3.9`, `python:3.11`, `python:3.12`, `python:3.13` | `.py` | `requirements.txt` |
 
-**Defaults when the user doesn't specify a version:** `go:1.25`, `nodejs:24`, `php:8.5`, `python:3.13`.
+**Defaults when the user doesn't specify a version:** `go:1.25`, `nodejs:22`, `php:8.4`, `python:3.12`.
 
 ---
 
