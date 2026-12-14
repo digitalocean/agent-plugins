@@ -38,9 +38,9 @@ Most workflows run through the hosted DigitalOcean MCP server and do not
 require local CLI tools. Some skills also use the
 [`doctl`](https://docs.digitalocean.com/reference/doctl/) CLI (installed and
 authenticated locally via `doctl auth init`) for operations not exposed by the
-MCP server — such as multi-file Functions deploys, Container Registry login,
-and `kubeconfig` setup — or as a fallback when the MCP server is not connected.
-See each skill's `SKILL.md` for details.
+MCP server — such as Container Registry login and `kubeconfig` setup — or as
+a fallback when the MCP server is not connected. See each skill's `SKILL.md`
+for details.
 
 ## Support
 
