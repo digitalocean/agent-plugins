@@ -43,10 +43,16 @@ user's code. Do not change action source in this skill. A fix is
 
 ## Safety rules
 
-| Tier | Behaviour | Tools |
+| Tier | Before calling | Tools |
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action`, `functions-list-activations`, `functions-get-activation`, `functions-get-activation-logs`, `functions-get-activation-result` |
-| Run code | Only to reproduce a failure the user asked about. One call. Their payload, or empty if they said there is no payload | `functions-invoke-action` |
+| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Name their payload (or `{}` only if they said there is no payload) and any side-effect risk. Do not invent placeholders. Ask, and wait for a yes. Only to reproduce a failure the user asked about. One call | `functions-invoke-action` |
+
+Ask, and wait for a yes in the next reply, before `functions-invoke-action`.
+Stating a debug plan is not that yes. Asking to debug is not that yes. A
+yes from an earlier step does not cover the invoke. If they have not given a
+payload and the function needs one, ask for it (or skip invoke) — do not
+invent values.
 
 - `IncludeCode: true` only when the bug is in the source the user wants you
   to read. Do not echo embedded secrets.

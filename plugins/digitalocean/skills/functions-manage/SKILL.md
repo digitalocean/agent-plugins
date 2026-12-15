@@ -11,7 +11,7 @@ description: >-
 metadata:
   author: digitalocean
   product: functions
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Manage DigitalOcean Functions
@@ -47,11 +47,18 @@ Access-key rules are below.
 
 ## Safety rules
 
-| Tier | Behaviour | Tools |
+| Tier | Before calling | Tools |
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-packages`, `functions-get-package`, `functions-list-actions`, `functions-get-action`, `functions-list-triggers`, `functions-get-trigger` |
-| Confirm | Show the name and the effect, ask once | `functions-create-namespace`, `functions-create-or-update-package`, `functions-create-trigger`, `functions-update-trigger` |
-| Destructive | List what disappears, say it cannot be undone, require the user to confirm the exact name or UUID | `functions-delete-namespace`, `functions-delete-package`, `functions-delete-action`, `functions-delete-trigger` |
+| Confirm | Show the name and the effect. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-package`, `functions-create-trigger`, `functions-update-trigger` |
+| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | Schedules more frequent than every 15 minutes (`functions-create-trigger` / `functions-update-trigger`) |
+| Destructive | List what disappears, say it cannot be undone. The user confirms the exact name or UUID. Wait for that reply | `functions-delete-namespace`, `functions-delete-package`, `functions-delete-action`, `functions-delete-trigger` |
+
+Ask, and wait for a yes in the next reply, before any call that costs money,
+cannot be undone, or creates a schedule that will keep invoking. Stating the
+plan is not that yes. A yes from an earlier step does not cover the next
+call. For schedules more frequent than every 15 minutes, the Cost / run
+disclosure is required in addition to Confirm.
 
 Global rules:
 
@@ -93,8 +100,9 @@ concurrent activations and 600 invocations per minute (see limits).
 
 ## Create a namespace
 
-1. Confirm `Label` and `Region`. Do not invent a region.
-2. `functions-create-namespace`.
+1. Propose `Label` and `Region`. Do not invent a region. Ask, and wait for a
+   yes.
+2. After that yes, `functions-create-namespace`.
 3. Report the new UUID. The user will need it for later calls.
 
 ## Delete
@@ -125,19 +133,29 @@ how-to if those facts may have changed.
    `sample/hello`). If create rejects that string, use `retrieve_schema`
    and the error. Do not guess a third shape.
 2. Show the cron in words. Five fields: minute, hour, day of month, month,
-   day of week. `0 4 * * *` is 04:00 every day. `* * * * *` is every minute.
-   Every run bills at least 100 ms. Warn before a schedule more frequent
-   than every 15 minutes, and point at pricing in **functions-deploy**.
-3. `functions-create-trigger` with `Name`, `Function`, `Cron`. `IsEnabled`
-   defaults to true. `Body` is an optional JSON object passed on each run.
+   day of week. `0 4 * * *` is 04:00 every day. `0 */6 * * *` is every 6
+   hours. `* * * * *` is every minute. Every run bills at least 100 ms.
+   Before **create or update** to a schedule more frequent than every 15
+   minutes, apply Cost / run: state the team free allowance then overage
+   (see pricing in **functions-deploy**), say each invoke bills at least
+   100 ms, then ask and wait for a yes. For any create or update, also ask
+   and wait for a Confirm yes covering the name and effect.
+3. After those yeses, `functions-create-trigger` with `Name`, `Function`,
+   `Cron`. `IsEnabled` defaults to true. `Body` is an optional JSON object
+   passed on each run.
 4. `functions-update-trigger` changes `IsEnabled`, `Cron`, or `Body`. Show
-   the new schedule and confirm.
-5. `functions-delete-trigger` after the user confirms `TriggerName`.
+   the new schedule. If the new or remaining cron is more frequent than
+   every 15 minutes, apply Cost / run again before the Confirm yes. Then
+   call.
+5. `functions-delete-trigger` after the user confirms the exact
+   `TriggerName`.
 
-A trigger created here can be overwritten by a later `doctl serverless
-deploy` if `project.yml` does not contain it. Say that when the project was
-deployed with `doctl`. The durable option is a `triggers` entry in
-`project.yml`, then **functions-deploy**.
+A later local (non-remote) `doctl serverless deploy` that declares the
+**same trigger name** in `project.yml` replaces that schedule. A deploy that
+omits `triggers`, or a remote-build / Go-default-remote deploy, does **not**
+delete MCP-created schedules — but remote-build also does not apply
+`project.yml` triggers. Prefer one ownership path; warn before mixing. See
+**functions-deploy**.
 
 There is no trigger type other than `SCHEDULED`.
 
@@ -149,7 +167,8 @@ An access key is a data-plane credential. Deploy, invoke, and
 
 Do not create a key because `doctl` says the namespace was not found, even
 if the user also asks for a key. That error is an account mismatch. Load
-**functions-deploy** and follow the deployment guide's account check.
+**functions-deploy** and follow the account check in its
+`references/deploy-spec.md`.
 
 | Tier | Behaviour | Tools |
 | --- | --- | --- |
@@ -176,8 +195,10 @@ if the user also asks for a key. That error is an account mismatch. Load
 - Label versus UUID. Deletes and lists take `NamespaceID` (UUID).
 - `functions-delete-package` without `Force` is a refusal, not a partial
   delete. Do not retry with `Force` until the user has seen the action list.
-- Control-panel triggers on a `doctl` project are not safe across deploy.
-  See the warning in the schedule how-to.
+- Mixing MCP/control-panel triggers with `project.yml` triggers: omitting
+  `triggers` on redeploy does **not** delete existing schedules; redeploying
+  the **same trigger name** from a local (non-remote) `project.yml` replaces
+  that one. Prefer one ownership path; warn before mixing.
 - `functions-list-activations` is for **functions-debug**. Sync web calls
   often leave no activation record.
 - A `mcp-do-*` key is not leaked. Do not delete it.
