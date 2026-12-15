@@ -11,9 +11,12 @@ server invoke them as `functions/<tool>`.
 `NamespaceID` is always the namespace UUID from `functions-list-namespaces`,
 not the label.
 
-Risk column is the tier from the skills: **Read**, **Confirm**, **Secret**,
-**Destructive**, **Run**. **Run** means the call executes user code and
-consumes the Functions allowance.
+Risk column is the tier from the skills: **Read**, **Confirm**, **Cost /
+run**, **Secret**, **Destructive**, **Run**. **Run** means the call
+executes user code and consumes the Functions allowance. **Cost / run**
+(in addition to Confirm) applies to schedules more frequent than every 15
+minutes: state free-allowance then overage and that each invoke bills at
+least 100 ms, then wait for a yes.
 
 Namespace responses return metadata only and omit the data-plane `key`.
 Access-key rules are in **functions-manage**.
@@ -45,7 +48,7 @@ namespace. Never create or delete a `mcp-do-*` key.
 | --- | --- | --- | --- |
 | `functions-list-actions` | `NamespaceID` (req), `Limit` (0–200, default 30), `Skip` | Read | `Limit: 0` requests the maximum. |
 | `functions-get-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `IncludeCode` (default false) | Read | Packaged actions need `PackageName` separately. `IncludeCode` can return secrets embedded in source. |
-| `functions-create-or-update-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Kind`, `Code`, `Image`, `Main`, `Components`, `Timeout` (ms, default 60000), `Memory` (MB, default 256), `Logs`, `Annotations`, `Parameters` | Confirm | Always overwrites. Inline path for one file and no dependencies. `Kind` examples: `nodejs:20`, `python:3.11`, `go:default`, `php:default`. `blackbox` uses `Image`. `sequence` uses `Components`. Product limits: timeout ≤ 15 min, memory 128 MB–1 GB. |
+| `functions-create-or-update-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Kind`, `Code`, `Image`, `Main`, `Components`, `Timeout` (ms, default 60000), `Memory` (MB, default 256), `Logs`, `Annotations`, `Parameters` | Confirm | Always overwrites. Inline path for one file and no dependencies. Prefer concrete kinds (`nodejs:22`, `python:3.12`, `go:1.25`, `php:8.4`). Use `blackbox` / `sequence` only when the user asked. Product limits: timeout ≤ 15 min, memory 128 MB–1 GB. |
 | `functions-delete-action` | `NamespaceID` (req), `ActionName` (req), `PackageName` | Destructive | Pass `PackageName` or you delete a different action than the one in the package. |
 | `functions-invoke-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Blocking` (default true), `Result` (default false), `InvokeTimeout` (ms), `Payload` | Run | One call, user payload. `InvokeTimeout` default and max are 60000. Longer work: `Blocking: false`, then read the activation. |
 
@@ -67,8 +70,8 @@ not available for App Platform function components).
 | --- | --- | --- | --- |
 | `functions-list-triggers` | `NamespaceID` (req) | Read | |
 | `functions-get-trigger` | `NamespaceID` (req), `TriggerName` (req) | Read | Cron is under scheduled details. |
-| `functions-create-trigger` | `NamespaceID` (req), `Name` (req), `Function` (req), `Cron` (req), `IsEnabled` (default true), `Body` | Confirm | `Function` for a packaged action is `<package>/<action>`. Five-field cron. |
-| `functions-update-trigger` | `NamespaceID` (req), `TriggerName` (req), `IsEnabled`, `Cron`, `Body` | Confirm | Does not rename. |
+| `functions-create-trigger` | `NamespaceID` (req), `Name` (req), `Function` (req), `Cron` (req), `IsEnabled` (default true), `Body` | Confirm (+ Cost / run if cron &lt; 15 min) | `Function` for a packaged action is `<package>/<action>`. Five-field cron. Prefer examples like `0 */6 * * *`. Cron more frequent than every 15 minutes needs Cost / run disclosure first. |
+| `functions-update-trigger` | `NamespaceID` (req), `TriggerName` (req), `IsEnabled`, `Cron`, `Body` | Confirm (+ Cost / run if cron &lt; 15 min) | Does not rename. Same Cost / run rule when the new or remaining cron is more frequent than every 15 minutes. |
 | `functions-delete-trigger` | `NamespaceID` (req), `TriggerName` (req) | Destructive | Omitting `triggers` on redeploy does not delete this trigger. A local deploy that redeploys the same trigger name from `project.yml` replaces it; remote-build ignores `project.yml` triggers. |
 
 ## Activations
