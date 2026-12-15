@@ -87,7 +87,7 @@ dependencies.
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action`, `functions-deployment-guide` |
 | Confirm | Name the namespace, action, runtime, and replace risk. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
-| Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Setting `web: true` in `project.yml`, or any deploy that publishes a web action |
+| Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Setting `web: true` in `project.yml`, or any deploy that publishes a web action. Omitting `web` also publishes publicly (deployer default); private actions need explicit `web: false` |
 | Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (via **functions-manage**) |
 | Install | Show the exact install or auth command. Ask, and wait for a yes | `brew install doctl`, `doctl serverless install`, `doctl auth init` / context switch |
 
@@ -139,7 +139,8 @@ Global rules:
 4. Do not set `Kind` to `blackbox` or `sequence` unless the user asked.
    `blackbox` needs `Image`, not `Code`.
 5. This path does not turn on a public web URL. For `web: true`, use the
-   project path. Do not invent web annotations.
+   project path. Do not invent web annotations. On the project path, never
+   omit `web` intending privacy — set `web: false` explicitly.
 6. If the user asked to test, ask and wait for a yes for one
    `functions-invoke-action` (`Blocking` default true) with their payload.
    Then show the result. On failure, load **functions-debug**. Do not
