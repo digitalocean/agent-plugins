@@ -51,12 +51,14 @@ Access-key rules are below.
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-packages`, `functions-get-package`, `functions-list-actions`, `functions-get-action`, `functions-list-triggers`, `functions-get-trigger` |
 | Confirm | Show the name and the effect. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-package`, `functions-create-trigger`, `functions-update-trigger` |
+| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | Schedules more frequent than every 15 minutes (`functions-create-trigger` / `functions-update-trigger`) |
 | Destructive | List what disappears, say it cannot be undone. The user confirms the exact name or UUID. Wait for that reply | `functions-delete-namespace`, `functions-delete-package`, `functions-delete-action`, `functions-delete-trigger` |
 
 Ask, and wait for a yes in the next reply, before any call that costs money,
 cannot be undone, or creates a schedule that will keep invoking. Stating the
 plan is not that yes. A yes from an earlier step does not cover the next
-call.
+call. For schedules more frequent than every 15 minutes, the Cost / run
+disclosure is required in addition to Confirm.
 
 Global rules:
 
@@ -134,9 +136,11 @@ how-to if those facts may have changed.
    and the error. Do not guess a third shape.
 2. Show the cron in words. Five fields: minute, hour, day of month, month,
    day of week. `0 4 * * *` is 04:00 every day. `* * * * *` is every minute.
-   Every run bills at least 100 ms. Warn before a schedule more frequent
-   than every 15 minutes, and point at pricing in **functions-deploy**.
-   Ask, and wait for a yes before create or update.
+   Every run bills at least 100 ms. Before a schedule more frequent than
+   every 15 minutes, apply Cost / run: state the team free allowance then
+   overage (see pricing in **functions-deploy**), say each invoke bills at
+   least 100 ms, then ask and wait for a yes. For any create or update,
+   also ask and wait for a Confirm yes.
 3. After that yes, `functions-create-trigger` with `Name`, `Function`,
    `Cron`. `IsEnabled` defaults to true. `Body` is an optional JSON object
    passed on each run.
