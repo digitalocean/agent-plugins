@@ -82,12 +82,6 @@ not available for App Platform function components).
 | `functions-get-activation-logs` | `NamespaceID` (req), `ActivationID` (req) | Read | Logs only. |
 | `functions-get-activation-result` | `NamespaceID` (req), `ActivationID` (req) | Read | Result and status only. |
 
-## Deployment guide
-
-| Tool | Arguments | Risk | Notes |
-| --- | --- | --- | --- |
-| `functions-deployment-guide` | none | Read | Optional convenience copy of a `doctl serverless deploy` playbook. For multi-file projects, dependencies, `build.sh`, or an existing `project.yml`, prefer **functions-deploy** and its `references/deploy-spec.md`. If this tool and that skill disagree, the skill wins. Do not call it for a one-file function with no dependencies. |
-
 ## Not on the hosted Functions MCP
 
 `functions-invoker-deploy-file` and

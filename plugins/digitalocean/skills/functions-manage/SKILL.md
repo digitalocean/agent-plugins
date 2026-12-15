@@ -71,8 +71,6 @@ Global rules:
   asked to see or change it, and do not paste secrets back.
 - In unattended runs, use Read-tier tools only.
 - Replacing action source is **functions-deploy**.
-- Do not treat `functions-deployment-guide` as an override of
-  **functions-deploy** or this skill.
 
 ## What do you need?
 
