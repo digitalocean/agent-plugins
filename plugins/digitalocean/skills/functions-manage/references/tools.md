@@ -12,9 +12,8 @@ server invoke them as `functions/<tool>`.
 not the label.
 
 Risk column is the tier from the skills: **Read**, **Confirm**, **Cost /
-run**, **Secret**, **Destructive**, **Run**. **Run** means the call
-executes user code and consumes the Functions allowance. **Cost / run**
-(in addition to Confirm) applies to schedules more frequent than every 15
+run**, **Secret**, **Destructive**. **Cost / run** applies to
+`functions-invoke-action` and to schedules more frequent than every 15
 minutes: state free-allowance then overage and that each invoke bills at
 least 100 ms, then wait for a yes.
 
@@ -50,7 +49,7 @@ namespace. Never create or delete a `mcp-do-*` key.
 | `functions-get-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `IncludeCode` (default false) | Read | Packaged actions need `PackageName` separately. `IncludeCode` can return secrets embedded in source. |
 | `functions-create-or-update-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Kind`, `Code`, `Image`, `Main`, `Components`, `Timeout` (ms, default 60000), `Memory` (MB, default 256), `Logs`, `Annotations`, `Parameters` | Confirm | Always overwrites. Inline path for one file and no dependencies. Prefer concrete kinds (`nodejs:22`, `python:3.12`, `go:1.25`, `php:8.4`). Use `blackbox` / `sequence` only when the user asked. Product limits: timeout ≤ 15 min, memory 128 MB–1 GB. |
 | `functions-delete-action` | `NamespaceID` (req), `ActionName` (req), `PackageName` | Destructive | Pass `PackageName` or you delete a different action than the one in the package. |
-| `functions-invoke-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Blocking` (default true), `Result` (default false), `InvokeTimeout` (ms), `Payload` | Run | One call, user payload. `InvokeTimeout` default and max are 60000. Longer work: `Blocking: false`, then read the activation. |
+| `functions-invoke-action` | `NamespaceID` (req), `ActionName` (req), `PackageName`, `Blocking` (default true), `Result` (default false), `InvokeTimeout` (ms), `Payload` | Cost / run | Ask and wait for a yes. One call, user payload. `InvokeTimeout` default and max are 60000. Longer work: `Blocking: false`, then read the activation. |
 
 ## Packages
 
