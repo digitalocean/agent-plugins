@@ -135,17 +135,20 @@ how-to if those facts may have changed.
    `sample/hello`). If create rejects that string, use `retrieve_schema`
    and the error. Do not guess a third shape.
 2. Show the cron in words. Five fields: minute, hour, day of month, month,
-   day of week. `0 4 * * *` is 04:00 every day. `* * * * *` is every minute.
-   Every run bills at least 100 ms. Before a schedule more frequent than
-   every 15 minutes, apply Cost / run: state the team free allowance then
-   overage (see pricing in **functions-deploy**), say each invoke bills at
-   least 100 ms, then ask and wait for a yes. For any create or update,
-   also ask and wait for a Confirm yes.
-3. After that yes, `functions-create-trigger` with `Name`, `Function`,
+   day of week. `0 4 * * *` is 04:00 every day. `0 */6 * * *` is every 6
+   hours. `* * * * *` is every minute. Every run bills at least 100 ms.
+   Before **create or update** to a schedule more frequent than every 15
+   minutes, apply Cost / run: state the team free allowance then overage
+   (see pricing in **functions-deploy**), say each invoke bills at least
+   100 ms, then ask and wait for a yes. For any create or update, also ask
+   and wait for a Confirm yes covering the name and effect.
+3. After those yeses, `functions-create-trigger` with `Name`, `Function`,
    `Cron`. `IsEnabled` defaults to true. `Body` is an optional JSON object
    passed on each run.
 4. `functions-update-trigger` changes `IsEnabled`, `Cron`, or `Body`. Show
-   the new schedule. Ask, and wait for a yes. Then call.
+   the new schedule. If the new or remaining cron is more frequent than
+   every 15 minutes, apply Cost / run again before the Confirm yes. Then
+   call.
 5. `functions-delete-trigger` after the user confirms the exact
    `TriggerName`.
 

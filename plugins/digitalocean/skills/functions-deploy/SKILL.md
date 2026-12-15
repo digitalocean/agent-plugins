@@ -118,13 +118,16 @@ Global rules:
 2. If the user named a label that matches, use that namespace's UUID only
    after naming it back and getting a yes when the next step creates or
    replaces (Confirm tier). Do not silently pick a sole namespace.
-3. If none fit — or the user wants a different region/label even when one
+3. If one or more namespaces exist and the user did not name one, present
+   the list and ask which to use (or whether to create a new one). Do not
+   auto-select even when exactly one exists.
+4. If none fit — or the user wants a different region/label even when one
    already exists — name the proposed `Label` and `Region` (a slug such as
    `nyc1`, `lon1`, or `mkc1`). Ask, and wait for a yes. Then
    `functions-create-namespace`. An account may have at most 10 namespaces.
    Region is chosen now. Do not guess a region the user did not name. If
    create fails, read the availability page from the docs index.
-4. Hand the UUID to every later call as `NamespaceID`.
+5. Hand the UUID to every later call as `NamespaceID`.
 
 ## Inline single file
 
