@@ -69,7 +69,7 @@ not available for App Platform function components).
 | `functions-get-trigger` | `NamespaceID` (req), `TriggerName` (req) | Read | Cron is under scheduled details. |
 | `functions-create-trigger` | `NamespaceID` (req), `Name` (req), `Function` (req), `Cron` (req), `IsEnabled` (default true), `Body` | Confirm | `Function` for a packaged action is `<package>/<action>`. Five-field cron. |
 | `functions-update-trigger` | `NamespaceID` (req), `TriggerName` (req), `IsEnabled`, `Cron`, `Body` | Confirm | Does not rename. |
-| `functions-delete-trigger` | `NamespaceID` (req), `TriggerName` (req) | Destructive | A later `doctl serverless deploy` can also drop a trigger that is absent from `project.yml`. |
+| `functions-delete-trigger` | `NamespaceID` (req), `TriggerName` (req) | Destructive | Omitting `triggers` on redeploy does not delete this trigger. A local deploy that redeploys the same trigger name from `project.yml` replaces it; remote-build ignores `project.yml` triggers. |
 
 ## Activations
 

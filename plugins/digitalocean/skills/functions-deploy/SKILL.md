@@ -88,7 +88,7 @@ dependencies.
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action`, `functions-deployment-guide` |
 | Confirm | Name the namespace, action, runtime, and replace risk. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
 | Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Setting `web: true` in `project.yml`, or any deploy that publishes a web action. Omitting `web` also publishes publicly (deployer default); private actions need explicit `web: false` |
-| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (via **functions-manage**) |
+| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (MCP trigger tools, **functions-manage**, or `project.yml` `triggers` on a local deploy) |
 | Install | Show the exact install or auth command. Ask, and wait for a yes | `brew install doctl`, `doctl serverless install`, `doctl auth init` / context switch |
 
 Ask, and wait for a yes in the next reply, before any call that costs money,
@@ -158,12 +158,15 @@ Global rules:
 3. After deploy succeeds, confirm with `functions-list-actions` or
    `functions-get-action`. One invoke, as in the inline path, if the user
    asked to test and approved that invoke.
-4. A later `doctl serverless deploy` of the same project can overwrite
-   triggers that were created only in the control panel or only via MCP.
-   If the user also wants a schedule, prefer declaring it in `project.yml`
-   (see **functions-manage** and the schedule how-to) so deploy keeps it, or
-   create it with `functions-create-trigger` after deploy and warn before
-   mixing the two.
+4. For schedules after a project deploy: prefer
+   `functions-create-trigger` when the deploy used `--remote-build` or Go's
+   default remote path — those deploys do **not** apply `project.yml`
+   `triggers`. Local (non-remote) deploys may declare triggers in
+   `project.yml`. Omitting `triggers` on redeploy does **not** delete
+   existing MCP/control-panel schedules; redeploying the same trigger
+   **name** from `project.yml` does replace that schedule. Prefer one
+   ownership path and warn before mixing. Cron more frequent than every 15
+   minutes needs a Cost / run yes.
 
 ## Pricing
 

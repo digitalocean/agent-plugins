@@ -145,10 +145,12 @@ how-to if those facts may have changed.
 5. `functions-delete-trigger` after the user confirms the exact
    `TriggerName`.
 
-A trigger created here can be overwritten by a later `doctl serverless
-deploy` if `project.yml` does not contain it. Say that when the project was
-deployed with `doctl`. The durable option is a `triggers` entry in
-`project.yml`, then **functions-deploy**.
+A later local (non-remote) `doctl serverless deploy` that declares the
+**same trigger name** in `project.yml` replaces that schedule. A deploy that
+omits `triggers`, or a remote-build / Go-default-remote deploy, does **not**
+delete MCP-created schedules — but remote-build also does not apply
+`project.yml` triggers. Prefer one ownership path; warn before mixing. See
+**functions-deploy**.
 
 There is no trigger type other than `SCHEDULED`.
 
