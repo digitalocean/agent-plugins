@@ -83,8 +83,8 @@ dependencies.
 | Tier | Before calling | Tools / actions |
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action` |
-| Confirm | Name the namespace, action, runtime, and replace risk. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
-| Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Writing `web: true` or leaving `web` omitted in `project.yml` (both public at write time), or any deploy that publishes a web action. Private actions need explicit `web: false` |
+| Confirm | Name the namespace, action, runtime, and replace risk (for triggers: name and effect). Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `functions-create-trigger`, `functions-update-trigger`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
+| Public | Say the function will be reachable on a public HTTP URL (`web: true` **or** omitting `web` — both public at write time). Ask, and wait for a yes | Writing `web: true` or leaving `web` omitted in `project.yml`, or any deploy that publishes a web action. Private actions need explicit `web: false` |
 | Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. For invoke: name their payload (or `{}` only if they said there is no payload); do not invent placeholders. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (MCP trigger tools, **functions-manage**, or `project.yml` `triggers` on a local deploy) |
 | Install | Show the exact command. For `brew install doctl`, `doctl serverless install`, and `doctl auth switch`: ask, wait for a yes, then run. For `doctl auth init`: show the command; the user runs it in their own interactive terminal — never run it yourself (non-TTY / token-on-CLI risk) | `brew install doctl`, `doctl serverless install`, `doctl auth switch`; user-run `doctl auth init` |
 
@@ -162,7 +162,10 @@ Global rules:
 2. Before each gated step in the safety table (install, namespace create or
    target choice, scaffolding writes, writing `web: true` or leaving `web`
    omitted, `doctl serverless deploy`, invoke), ask and wait for a yes
-   covering that step.
+   covering that step. If a **local** (non-remote) deploy will apply
+   `project.yml` `triggers`, that deploy yes must also cover Confirm for
+   each schedule (name and effect) and Cost / run when any cron is more
+   frequent than every 15 minutes — those schedules land during deploy.
 3. After deploy succeeds, confirm with `functions-list-actions` or
    `functions-get-action`. One invoke, as in the inline path, if the user
    asked to test and approved that invoke.
@@ -173,8 +176,10 @@ Global rules:
    `project.yml`. Omitting `triggers` on redeploy does **not** delete
    existing MCP/control-panel schedules; redeploying the same trigger
    **name** from `project.yml` does replace that schedule. Prefer one
-   ownership path and warn before mixing. Cron more frequent than every 15
-   minutes needs a Cost / run yes.
+   ownership path and warn before mixing. Any create or update needs a
+   Confirm yes (name and effect); cron more frequent than every 15 minutes
+   also needs a Cost / run yes. Prefer loading **functions-manage** for
+   the full schedule path.
 
 ## Pricing
 

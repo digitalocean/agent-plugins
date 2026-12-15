@@ -33,7 +33,7 @@ Before following anything else in this document, classify the user's ask. Most "
 |---|---|
 | Single function, single file, no third-party dependencies, no local build step | Use the **Inline** path in `SKILL.md`: name namespace/action/runtime/replace risk, ask and wait for a yes, then call `functions-create-or-update-action`. Stop reading this guide. |
 | User is only invoking / listing / inspecting an already-deployed function | Use the relevant `functions-*` MCP tool. Stop reading this guide. |
-| User is only managing triggers on an already-deployed function | Use `functions-create-trigger` / `functions-update-trigger`. Stop reading this guide. |
+| User is only managing triggers on an already-deployed function | Load **functions-manage** (or apply Confirm + Cost / run for cron &lt; 15 min), then `functions-create-trigger` / `functions-update-trigger`. Stop reading this guide. |
 | Multi-file function, or any function with dependencies (`package.json` with non-empty `dependencies`, `requirements.txt`, `go.mod`, `composer.json`), or any `build.sh` / `build.cmd` | Follow this guide — you will need `doctl serverless init` + `doctl serverless deploy`, almost certainly with `--remote-build`. |
 | User explicitly asked for a `project.yml` / `doctl` / remote-build deploy, or pointed you at an existing project directory | Follow this guide. |
 | Updating the code of a function that was previously deployed as a multi-file / with-deps project | Follow this guide (incremental deploy via `doctl`). |
@@ -177,7 +177,7 @@ The preferred fix is usually "switch to a `doctl` context the user already has s
 
    **If the user picks (B) "create a new context for the MCP account":**
 
-   1. **Do not** run `doctl auth init` yourself with a token on the command line, in `VAR=… cmd`, or piped on stdin. Agent shells are usually non-TTY: `doctl auth init` then fails with `unknown terminal`, and embedding the token in a shell command lands it in history / tool logs.
+   1. **Do not** run `doctl auth init` yourself — not with `--context`, not without it, not with `-t`, and not via stdin. Agent shells are usually non-TTY: `doctl auth init` then fails with `unknown terminal`, and embedding the token in a shell command lands it in history / tool logs.
 
    2. **Ask the user** to run this in **their own interactive terminal** and paste a token for the **same** DigitalOcean account as the MCP server (scope must include `function:admin`):
 
@@ -459,7 +459,13 @@ Local build is faster (no upload, no cold-start of a builder action) but depends
 Before running deploy: name the project path, namespace, whether this will
 replace existing actions, and whether any action will be public (`web: true`
 **or omitted `web`** — both publish; only explicit `web: false` is private).
-Ask, and wait for a yes (Confirm / Public tiers in `SKILL.md`). Only after
+If this is a **local** (non-remote) deploy and `project.yml` declares
+`triggers`, also name each schedule (cron in words) — those apply during
+deploy — and include Confirm for each; add Cost / run when any cron is more
+frequent than every 15 minutes. Remote-build / Go default-remote deploys do
+**not** apply `project.yml` triggers (handle those after deploy with MCP
+trigger tools). Ask, and wait for a yes that covers all of the above
+(Confirm / Public / Cost / run as applicable in `SKILL.md`). Only after
 that yes:
 
 ```bash
@@ -791,9 +797,10 @@ trigger name** from `project.yml` on a local path delete-then-creates that
 schedule. A deploy that **omits** `triggers` does **not** delete existing
 MCP- or control-panel schedules — but also does not keep them in sync.
 Prefer one ownership path (MCP trigger tools, or local `project.yml`
-triggers) and warn before mixing. Before any cron more frequent than every
-15 minutes, state free-allowance / overage and wait for a yes (Cost / run in
-`SKILL.md`).
+triggers) and warn before mixing. Before any create or update of a trigger,
+ask and wait for a Confirm yes (name and effect). Before any cron more
+frequent than every 15 minutes, also state free-allowance / overage and wait
+for a Cost / run yes (`SKILL.md`).
 
 ---
 
