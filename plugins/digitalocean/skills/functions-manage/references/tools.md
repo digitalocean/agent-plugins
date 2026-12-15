@@ -69,8 +69,8 @@ not available for App Platform function components).
 | --- | --- | --- | --- |
 | `functions-list-triggers` | `NamespaceID` (req) | Read | |
 | `functions-get-trigger` | `NamespaceID` (req), `TriggerName` (req) | Read | Cron is under scheduled details. |
-| `functions-create-trigger` | `NamespaceID` (req), `Name` (req), `Function` (req), `Cron` (req), `IsEnabled` (default true), `Body` | Confirm (+ Cost / run if cron &lt; 15 min) | `Function` for a packaged action is `<package>/<action>`. Five-field cron. Prefer examples like `0 */6 * * *`. Cron more frequent than every 15 minutes needs Cost / run disclosure first. |
-| `functions-update-trigger` | `NamespaceID` (req), `TriggerName` (req), `IsEnabled`, `Cron`, `Body` | Confirm (+ Cost / run if cron &lt; 15 min) | Does not rename. Same Cost / run rule when the new or remaining cron is more frequent than every 15 minutes. |
+| `functions-create-trigger` | `NamespaceID` (req), `Name` (req), `Function` (req), `Cron` (req), `IsEnabled` (default true), `Body` | Confirm (+ Cost / run if cron runs more often than every 15 min) | `Function` for a packaged action is `<package>/<action>`. Five-field cron. Prefer examples like `0 */6 * * *`. Cron more frequent than every 15 minutes needs Cost / run disclosure first. |
+| `functions-update-trigger` | `NamespaceID` (req), `TriggerName` (req), `IsEnabled`, `Cron`, `Body` | Confirm (+ Cost / run if cron runs more often than every 15 min) | Does not rename. Same Cost / run rule when the new or remaining cron is more frequent than every 15 minutes. |
 | `functions-delete-trigger` | `NamespaceID` (req), `TriggerName` (req) | Destructive | Omitting `triggers` on redeploy does not delete this trigger. A local deploy that redeploys the same trigger name from `project.yml` replaces it; remote-build ignores `project.yml` triggers. |
 
 ## Activations

@@ -33,7 +33,7 @@ Before following anything else in this document, classify the user's ask. Most "
 |---|---|
 | Single function, single file, no third-party dependencies, no local build step | Use the **Inline** path in `SKILL.md`: name namespace/action/runtime/replace risk, ask and wait for a yes, then call `functions-create-or-update-action`. Stop reading this guide. |
 | User is only invoking / listing / inspecting an already-deployed function | Use the relevant `functions-*` MCP tool. Stop reading this guide. |
-| User is only managing triggers on an already-deployed function | Load **functions-manage** (or apply Confirm + Cost / run for cron &lt; 15 min), then `functions-create-trigger` / `functions-update-trigger`. Stop reading this guide. |
+| User is only managing triggers on an already-deployed function | Load **functions-manage** (or apply Confirm + Cost / run for a cron that runs more often than every 15 min), then `functions-create-trigger` / `functions-update-trigger`. Stop reading this guide. |
 | Multi-file function, or any function with dependencies (`package.json` with non-empty `dependencies`, `requirements.txt`, `go.mod`, `composer.json`), or any `build.sh` / `build.cmd` | Follow this guide — you will need `doctl serverless init` + `doctl serverless deploy`, almost certainly with `--remote-build`. |
 | User explicitly asked for a `project.yml` / `doctl` / remote-build deploy, or pointed you at an existing project directory | Follow this guide. |
 | Updating the code of a function that was previously deployed as a multi-file / with-deps project | Follow this guide (incremental deploy via `doctl`). |
@@ -122,7 +122,7 @@ Then call `functions-create-namespace` with the user's answers. Capture the retu
 
 This is the single most common source of confusing deploy failures, so check it up front — **before** running `doctl serverless connect`, and again any time a connect or deploy fails with "namespace not found."
 
-**The problem.** The MCP server authenticates to DigitalOcean using the API token set in the MCP **client's** config (e.g. `env.DIGITALOCEAN_API_TOKEN` in `~/.cursor/mcp.json` for Cursor). Local `doctl` authenticates using whichever context is marked `(current)` in `doctl auth list`. When those two tokens belong to **different DigitalOcean accounts**, you will see this symptom:
+**The problem.** The MCP server authenticates to DigitalOcean using the API token configured for it in the user's AI client. Local `doctl` authenticates using whichever context is marked `(current)` in `doctl auth list`. When those two tokens belong to **different DigitalOcean accounts**, you will see this symptom:
 
 - `functions-list-namespaces` (MCP tool) returns namespaces from the MCP server's account.
 - `doctl serverless connect <hint>` fails with "namespace not found," or — worse — silently connects to a same-named namespace on the other account.
@@ -185,7 +185,7 @@ The preferred fix is usually "switch to a `doctl` context the user already has s
       doctl auth init --context mcp-digitalocean
       ```
 
-      They can copy the token from the MCP client config (`env.DIGITALOCEAN_API_TOKEN` in e.g. `~/.cursor/mcp.json`) or mint a new token in the control panel. Do **not** read the token from disk and feed it into a command.
+      They can reuse the API token they configured for the DigitalOcean MCP server in their AI client, or mint a new token in the control panel. Do **not** read the token from disk and feed it into a command.
 
    3. Wait until the user confirms auth init succeeded. If a context named `mcp-digitalocean` already existed and they believe its token is current, they may skip step 2 and say so.
 
