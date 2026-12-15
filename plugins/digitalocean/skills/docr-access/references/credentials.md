@@ -17,7 +17,7 @@ for the **whole account**. Handle the entire document as a secret.
 
 ## Exposure
 
-When an agent calls this tool, the returned document enters the model's
+When this tool is called, the returned document enters the model's
 context and the client's tool-call history. Writing it to a file, a CI
 secret, or a Kubernetes secret through another tool call records it there as
 well. Treat any credential minted through MCP as exposed for its lifetime.
