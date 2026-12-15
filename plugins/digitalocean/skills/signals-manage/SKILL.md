@@ -310,7 +310,7 @@ doctl signals export options
 doctl signals export create --environment-id <environment-id>
 doctl signals export create --type inference
 doctl signals export get <export-id>
-doctl signals export download <export-id>
+doctl signals export download <export-id>   # prints a pre-signed URL only; give it to the user, never fetch or save it
 doctl signals export list
 doctl signals deletion list
 ```
