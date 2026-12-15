@@ -190,8 +190,10 @@ if the user also asks for a key. That error is an account mismatch. Load
 - Label versus UUID. Deletes and lists take `NamespaceID` (UUID).
 - `functions-delete-package` without `Force` is a refusal, not a partial
   delete. Do not retry with `Force` until the user has seen the action list.
-- Control-panel triggers on a `doctl` project are not safe across deploy.
-  See the warning in the schedule how-to.
+- Mixing MCP/control-panel triggers with `project.yml` triggers: omitting
+  `triggers` on redeploy does **not** delete existing schedules; redeploying
+  the **same trigger name** from a local (non-remote) `project.yml` replaces
+  that one. Prefer one ownership path; warn before mixing.
 - `functions-list-activations` is for **functions-debug**. Sync web calls
   often leave no activation record.
 - A `mcp-do-*` key is not leaked. Do not delete it.

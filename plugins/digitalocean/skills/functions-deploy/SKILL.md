@@ -87,7 +87,7 @@ dependencies.
 | --- | --- | --- |
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action`, `functions-deployment-guide` |
 | Confirm | Name the namespace, action, runtime, and replace risk. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
-| Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Setting `web: true` in `project.yml`, or any deploy that publishes a web action. Omitting `web` also publishes publicly (deployer default); private actions need explicit `web: false` |
+| Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Writing `web: true` or leaving `web` omitted in `project.yml` (both public at write time), or any deploy that publishes a web action. Private actions need explicit `web: false` |
 | Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (MCP trigger tools, **functions-manage**, or `project.yml` `triggers` on a local deploy) |
 | Install | Show the exact install or auth command. Ask, and wait for a yes | `brew install doctl`, `doctl serverless install`, `doctl auth init` / context switch |
 
@@ -115,12 +115,15 @@ Global rules:
 ## Resolve the namespace
 
 1. `functions-list-namespaces`. Summarize label, UUID, and region.
-2. If the user named a label, use that namespace's UUID.
-3. If none fit, name the proposed `Label` and `Region` (a slug such as
-   `nyc1`). Ask, and wait for a yes. Then `functions-create-namespace`. An
-   account may have at most 10 namespaces. Region is chosen now. Do not
-   guess a region the user did not name. If create fails, read the
-   availability page from the docs index.
+2. If the user named a label that matches, use that namespace's UUID only
+   after naming it back and getting a yes when the next step creates or
+   replaces (Confirm tier). Do not silently pick a sole namespace.
+3. If none fit — or the user wants a different region/label even when one
+   already exists — name the proposed `Label` and `Region` (a slug such as
+   `nyc1`, `lon1`, or `mkc1`). Ask, and wait for a yes. Then
+   `functions-create-namespace`. An account may have at most 10 namespaces.
+   Region is chosen now. Do not guess a region the user did not name. If
+   create fails, read the availability page from the docs index.
 4. Hand the UUID to every later call as `NamespaceID`.
 
 ## Inline single file
@@ -152,9 +155,10 @@ Global rules:
    in order for the `doctl` path. Do not skip the account check or invent a
    second auth flow. Calling `functions-deployment-guide` is optional and
    never overrides this skill or that file.
-2. Before each gated step in the safety table (install, namespace create,
-   scaffolding writes, `web: true`, `doctl serverless deploy`, invoke), ask
-   and wait for a yes covering that step.
+2. Before each gated step in the safety table (install, namespace create or
+   target choice, scaffolding writes, writing `web: true` or leaving `web`
+   omitted, `doctl serverless deploy`, invoke), ask and wait for a yes
+   covering that step.
 3. After deploy succeeds, confirm with `functions-list-actions` or
    `functions-get-action`. One invoke, as in the inline path, if the user
    asked to test and approved that invoke.
