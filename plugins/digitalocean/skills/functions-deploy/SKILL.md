@@ -85,14 +85,15 @@ dependencies.
 | Read | Run freely | `functions-list-namespaces`, `functions-get-namespace`, `functions-list-actions`, `functions-get-action` |
 | Confirm | Name the namespace, action, runtime, and replace risk. Ask, and wait for a yes | `functions-create-namespace`, `functions-create-or-update-action`, `doctl serverless init`, project file writes, `doctl serverless deploy` |
 | Public | Say the function will be reachable on a public HTTP URL (`web: true`). Ask, and wait for a yes | Writing `web: true` or leaving `web` omitted in `project.yml` (both public at write time), or any deploy that publishes a web action. Private actions need explicit `web: false` |
-| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (MCP trigger tools, **functions-manage**, or `project.yml` `triggers` on a local deploy) |
-| Install | Show the exact install or auth command. Ask, and wait for a yes | `brew install doctl`, `doctl serverless install`, `doctl auth init` / context switch |
+| Cost / run | State free-allowance then overage, and that each invoke bills at least 100 ms. For invoke: name their payload (or `{}` only if they said there is no payload); do not invent placeholders. Ask, and wait for a yes | `functions-invoke-action`, tight invoke loops, schedules more frequent than every 15 minutes (MCP trigger tools, **functions-manage**, or `project.yml` `triggers` on a local deploy) |
+| Install | Show the exact command. For `brew install doctl`, `doctl serverless install`, and `doctl auth switch`: ask, wait for a yes, then run. For `doctl auth init`: show the command; the user runs it in their own interactive terminal — never run it yourself (non-TTY / token-on-CLI risk) | `brew install doctl`, `doctl serverless install`, `doctl auth switch`; user-run `doctl auth init` |
 
 Ask, and wait for a yes in the next reply, before any call that costs money,
 cannot be undone, makes something public, installs software, or deploys or
 replaces function code. Stating the plan is not that yes. A yes from an
-earlier step does not cover the next call. The same wait applies to the
-matching `doctl` command.
+earlier step does not cover the next call. The same ask-then-run wait applies
+to `brew install doctl`, `doctl serverless install`, and `doctl auth switch`
+— not to `doctl auth init`, which the user always runs themselves.
 
 Global rules:
 
@@ -107,7 +108,8 @@ Global rules:
   tools, or run `doctl serverless deploy`. Report what you would deploy.
 - A function can send email, write to a database, or call a paid API.
   Invoke only when the user asked to deploy and test, and only with their
-  payload — after a yes for that invoke.
+  payload (or `{}` if they said there is no payload) — after a yes for that
+  invoke. Do not invent a payload.
 
 ## Resolve the namespace
 
@@ -145,9 +147,12 @@ Global rules:
    project path. Do not invent web annotations. On the project path, never
    omit `web` intending privacy — set `web: false` explicitly.
 6. If the user asked to test, ask and wait for a yes for one
-   `functions-invoke-action` (`Blocking` default true) with their payload.
-   Then show the result. On failure, load **functions-debug**. Do not
-   redeploy in a loop. A deploy request alone is not a request to invoke.
+   `functions-invoke-action` (`Blocking` default true) with their payload
+   (or `{}` only if they said there is no payload). Do not invent
+   placeholders; if they have not given a payload and one is needed, ask for
+   it or skip. Then show the result. On failure, load **functions-debug**.
+   Do not redeploy in a loop. A deploy request alone is not a request to
+   invoke.
 
 ## Project deploy
 

@@ -210,7 +210,7 @@ Pick this variant when the user explicitly says so, or when `doctl auth list` sh
 
 **Guardrails:**
 
-- **Never** run `doctl auth init` without `--context`. That overwrites the user's default context silently.
+- **Never** run `doctl auth init` yourself — not with `--context`, not without it, not with `-t`, and not via stdin. Always have the user run interactive `doctl auth init --context mcp-digitalocean` in their own terminal (omitting `--context` would overwrite their default context).
 - **Never** put an API token on a command line, in `VAR=… doctl …`, or pipe it to `doctl auth init` on stdin. Do not echo tokens in tool output, logs, or messages. Option (B) is always "user runs interactive `doctl auth init --context mcp-digitalocean`".
 - **Never** switch the active `doctl` context without user consent. The user may have good reasons for the current context being what it is.
 
@@ -234,7 +234,7 @@ Handle the outcomes:
 
 - **If this succeeds:** go to 3.4.
 - **If this fails with "namespace not found":** the most likely cause is that `doctl` and the MCP server are on different DigitalOcean accounts. **Go back to §3.3a** — specifically, run `doctl auth list`, show the user their configured contexts, and let them pick between switching to an existing context (A), creating a new `mcp-digitalocean` context via interactive user-run `doctl auth init` (B), or stopping (C). Do not guess which context to use. Do not read or feed the MCP client token into any command. After the user picks and the fix is applied, retry this connect command once. If §3.3a has already been run in this session and the error persists, double-check that the `<hint>` actually matches a namespace in `functions-list-namespaces`.
-- **If this fails with an authentication or scope error** (e.g. "unauthorized", "missing scope", "token does not have function:admin"): stop and tell the user exactly which error you saw. Ask them to re-run `doctl auth init` with a token that has the `function:admin` scope, or to confirm that the existing context's token has that scope. Do **not** try to work around it by minting an access key.
+- **If this fails with an authentication or scope error** (e.g. "unauthorized", "missing scope", "token does not have function:admin"): stop and tell the user exactly which error you saw. Ask them to re-run `doctl auth init --context <name>` **themselves** in their own interactive terminal with a token that has the `function:admin` scope, or to confirm that the existing context's token has that scope. Do **not** run `doctl auth init` yourself. Do **not** try to work around it by minting an access key.
 - **If this fails for any other reason:** report the exact error to the user verbatim and stop.
 
 ### 3.4 Verify the connection
@@ -520,13 +520,13 @@ Call `functions-get-action` with the namespace and action name. Confirm the retu
 
 Do **not** call `functions-invoke-action` automatically. Instead, prepare a proposal and ask the user:
 
-1. Pick a minimal, sensible test payload:
-   - For functions with no required parameters, use `{}`.
-   - For functions with required parameters, use placeholder values that will not cause an expensive or irreversible side effect (for example, for an SMS-sending function propose a payload targeting the user's own number, not a random one).
-2. Present the proposal to the user in roughly this form:
+1. Use the payload the user already gave for testing, or ask them to supply one. Do **not** invent placeholder values.
+   - If they said the function takes no parameters (or there is no payload), propose `{}` and wait for a yes that covers that empty payload.
+   - If parameters are required and they have not supplied values, ask for the payload (or to skip verification). Do not invent placeholders.
+2. Present the proposal to the user in roughly this form (with **their** payload, or `{}` only when they approved empty):
    > "Deploy completed. I'd like to verify the function actually initializes and runs by invoking it once with this payload: `<payload>`. Note: this will execute the function for real, so any side effects (<briefly list what you think the function does — SMS, email, DB write, external API call, etc. — or say "I don't see obvious side effects" if the code looks pure>) will happen. Should I invoke, skip verification, or invoke with a different payload?"
 3. Wait for the user's answer. Three branches:
-   - **Invoke as proposed** — proceed to 6.3.
+   - **Invoke as proposed** — proceed to 6.3 with that approved payload.
    - **Invoke with a different payload** — use the payload the user specifies, then proceed to 6.3.
    - **Skip verification** — go directly to 6.4 and report the deploy as completed-but-unverified.
 
@@ -592,9 +592,9 @@ End with a concise summary:
 Stop and ask the user when:
 
 - `doctl` is not installed and installation requires their consent
-- `doctl auth init` has not been run
+- `doctl auth init` has not been run — show the command; the user runs it in their own interactive terminal (never run it yourself)
 - Before `doctl serverless init`, project file writes, or `doctl serverless deploy` — name what will change and wait for a yes (`SKILL.md` Confirm tier)
-- `doctl serverless connect` fails with an authentication or scope error (e.g. the context's token lacks `function:admin`). Ask the user to re-authenticate `doctl` with a correctly scoped token. Do not mint an access key as a workaround — that path is not supported by this spec.
+- `doctl serverless connect` fails with an authentication or scope error (e.g. the context's token lacks `function:admin`). Ask the user to re-authenticate with `doctl auth init --context <name>` themselves. Do not run `auth init` yourself. Do not mint an access key as a workaround — that path is not supported by this spec.
 - Before choosing a namespace target — including when exactly one exists — or before creating a new one (need a region/label yes)
 - Zero namespaces exist (need a region)
 - The user's project is ambiguous (e.g. no clear entrypoint)
@@ -603,7 +603,7 @@ Stop and ask the user when:
 - The user's intent is unclear about `web` / `webSecure` — and before writing `web: true` or leaving `web` omitted (both public; only `web: false` is private)
 - The choice between local build and remote build is ambiguous (see section 5.1)
 - Any step requires `sudo`
-- Before invoking a deployed function for verification (Section 6.2) — propose the payload and wait for explicit consent. Never invoke automatically, because invocation triggers whatever side effects the function has (SMS, email, paid API calls, DB writes).
+- Before invoking a deployed function for verification (Section 6.2) — use the user's payload (or ask them for one; never invent placeholders), disclose Cost / run, and wait for a yes. Never invoke automatically, because invocation triggers whatever side effects the function has (SMS, email, paid API calls, DB writes).
 - The local `doctl` context is authenticated to a different DigitalOcean account than the MCP server (§3.3a), and the user hasn't confirmed whether to realign (A/B/C). Do not probe config files for the MCP token.
 
 ---
