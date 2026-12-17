@@ -50,8 +50,8 @@ When contributing new skills to this repository, follow these guidelines:
 
 ## Skill template
 
-Start from [`templates/SKILL.md`](templates/SKILL.md): copy it into a new
-`plugins/<plugin>/skills/<service>-<job>/` folder and fill it in. Every
+Copy [`templates/SKILL.template.md`](templates/SKILL.template.md) to
+`plugins/<plugin>/skills/<service>-<job>/SKILL.md` and fill it in. Every
 `SKILL.md` begins with YAML frontmatter in this format:
 
 ```yaml
