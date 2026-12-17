@@ -80,7 +80,7 @@ documents what it does and how to use it in its `SKILL.md`.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add skills, including the
-`service-job` naming convention and the [skill template](templates/SKILL.md).
+`service-job` naming convention and the [skill template](templates/SKILL.template.md).
 
 ## License
 
